@@ -4,14 +4,14 @@ from app.setting import settings
 
 # elastic client
 es = Elasticsearch(settings.ELASTIC_URL)
+
 # embedding model
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 # perform hybrid search with filters
 def elastic_hybrid_search(query: str, filters: dict | None = None, size: int = 10):
-    vector = model.encode(query).tolist()
 
-    # base query
+    vector = model.encode(query).tolist()
     must_clauses = [
         {
             "multi_match": {
@@ -29,16 +29,7 @@ def elastic_hybrid_search(query: str, filters: dict | None = None, size: int = 1
         }
     ]
 
-    # apply filters (future-proof, not used yet)
-    # filter_clauses = []
-    # if filters:
-    #     for key, value in filters.items():
-    #         filter_clauses.append({"term": {key: value}})
-
     filter_clauses = []
-
-    # Map filter keys -> exact fields in ES
-    # use .keyword for exact match filtering.
     FILTER_FIELD_MAP = {
         "category": "category.keyword",
         "industry": "industry.keyword",
@@ -55,7 +46,6 @@ def elastic_hybrid_search(query: str, filters: dict | None = None, size: int = 1
 
             es_field = FILTER_FIELD_MAP.get(key)
 
-            # If unknown filter key, ignore safely (production-safe behavior)
             if not es_field:
                 continue
 
@@ -76,8 +66,6 @@ def elastic_hybrid_search(query: str, filters: dict | None = None, size: int = 1
                 "filter": filter_clauses
             }
         },
-
-        # facets (aggregations)
         "aggs": {
             "by_category": {
                 "terms": {
@@ -95,7 +83,6 @@ def elastic_hybrid_search(query: str, filters: dict | None = None, size: int = 1
     }
 
     res = es.search(index=settings.ELASTIC_INDEX, body=body)
-
     hits = [hit["_source"] for hit in res["hits"]["hits"]]
 
     facets = {
@@ -110,12 +97,14 @@ def elastic_hybrid_search(query: str, filters: dict | None = None, size: int = 1
     }
 
     total_hits = res["hits"]["total"]["value"]
-
     return hits, facets, total_hits
 
 
 
 
+############################################################################
+#OLD VERSION
+#############################################################################
 
 # from elasticsearch import Elasticsearch
 # from sentence_transformers import SentenceTransformer

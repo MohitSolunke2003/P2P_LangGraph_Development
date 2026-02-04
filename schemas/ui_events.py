@@ -6,7 +6,8 @@ class UIEvent(BaseModel):
         "status",
         "product_results",
         "text",
-        "filter_suggestions"  
+        "filter_suggestions",
+        "cart_view"
     ]
     data: Any
     meta: Optional[dict] = None

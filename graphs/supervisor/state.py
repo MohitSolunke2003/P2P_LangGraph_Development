@@ -6,15 +6,20 @@ def ui_event_reducer(old, new):
         return new or []
     return old + (new or [])
     
+class CartItem(TypedDict):
+    item_id: int
+    item_name: str
+    quantity: int
+
 
 class SupervisorState(TypedDict):
     session_id: str
     user_message: str
     route: Optional[str]
 
-    # 🔥 reducer-enabled field
-    ui_events: List[dict]
+    cart: List[CartItem]
 
+    ui_events: List[dict]
     error: Optional[str]
 
 

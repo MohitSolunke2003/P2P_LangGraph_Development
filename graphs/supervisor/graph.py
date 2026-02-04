@@ -6,8 +6,13 @@ from .nodes import (
     event_node,
     po_node,
     doc_node,
-    route_selector
+    route_selector,
+    add_to_cart_node,
+    remove_from_cart_node,
+    view_cart_node,
+    detect_cart_intent
 )
+
 
 from .state import ui_event_reducer
 def build_supervisor_graph():
@@ -25,6 +30,9 @@ def build_supervisor_graph():
     g.add_node("event", event_node)
     g.add_node("po", po_node)
     g.add_node("doc", doc_node)
+    g.add_node("add_to_cart", add_to_cart_node)
+    g.add_node("remove_from_cart", remove_from_cart_node)
+    g.add_node("view_cart", view_cart_node)
 
     #set entry point
     g.set_entry_point("pre_router")
@@ -37,15 +45,28 @@ def build_supervisor_graph():
             "intake": "intake",
             "event": "event",
             "po": "po",
-            "doc": "doc"
-        }
+            "doc": "doc",
+        }   
     )
 
+    g.add_conditional_edges(
+        "intake",
+        detect_cart_intent,
+        {
+            "add_to_cart": "add_to_cart",
+            "remove_from_cart": "remove_from_cart",
+            "view_cart": "view_cart",
+            "intake": END
+        }
+    )
     #add end edges
     g.add_edge("intake", END)
     g.add_edge("event", END)
     g.add_edge("po", END)
     g.add_edge("doc", END)
+    g.add_edge("add_to_cart", END)
+    g.add_edge("remove_from_cart", END)
+    g.add_edge("view_cart", END)
 
     #compile graph
     return g.compile()
